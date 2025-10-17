@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function initGame() {
         board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(EMPTY));
         board[0][0] = WHITE; // hades
-        board[8][8] = WHITE; // hades
+        board[7][7] = WHITE; // hades
         board[3][3] = WHITE;
         board[3][4] = BLACK;
         board[4][3] = BLACK;
