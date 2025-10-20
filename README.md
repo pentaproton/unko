@@ -1,2 +1,2 @@
-# unchesan_contest_othello_1
-an Othello for cp contest
+# unchesan_contest_003
+f*cking games for cp contest
