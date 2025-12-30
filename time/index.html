@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JST Precision Clock</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --accent-color: #00d1b2;
+            --gauge-color: #ff3860;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'SF Mono', 'Roboto Mono', Menlo, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* 時計表示エリア */
+        .clock-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .date-display {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .time-display {
+            font-size: 4rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .ms-display {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+
+        /* ゲージ */
+        .gauge-container {
+            width: 80%;
+            max-width: 600px;
+            height: 10px;
+            background-color: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .gauge-bar {
+            height: 100%;
+            background-color: var(--gauge-color);
+            width: 0%;
+            /* アニメーションなしでJS制御するため transition は設定しない */
+        }
+
+        /* コントロールパネル */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        input[type="number"] {
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 8px 12px;
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        button.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+        
+        /* 音声開始ボタン（ブラウザ制限対策） */
+        #audio-init-btn {
+            grid-column: span 2;
+            padding: 15px;
+            background: var(--accent-color);
+            color: #1a1a1a;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div class="date-display" id="date">Loading...</div>
+        <div>
+            <span class="time-display" id="time">00:00:00</span>
+            <span class="ms-display" id="ms">.000</span>
+        </div>
+    </div>
+
+    <div class="gauge-container">
+        <div class="gauge-bar" id="gauge"></div>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Offset Adjustment (ms)</label>
+            <div class="btn-group">
+                <button onclick="adjustOffset(-10)">-10</button>
+                <button onclick="adjustOffset(-1)">-1</button>
+                <input type="number" id="offset-input" value="0" onchange="setOffset(this.value)">
+                <button onclick="adjustOffset(1)">+1</button>
+                <button onclick="adjustOffset(10)">+10</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Metronome Trigger (0-999ms)</label>
+            <input type="number" id="metro-trigger" value="0" min="0" max="999">
+            <div style="margin-top: 5px; font-size: 0.8rem; color: #888;">
+                Current: <span id="current-metro-val">0</span>ms
+            </div>
+        </div>
+
+        <button id="audio-init-btn" onclick="toggleAudio()">Enable Sound (Click to Start)</button>
+    </div>
+
+    <script>
+        // 状態管理
+        let userOffset = 0; // ms
+        let metronomeTriggerMs = 0;
+        let isAudioEnabled = false;
+        let audioCtx = null;
+        let lastFrameTimeMs = -1; // 音鳴動判定用
+
+        // DOM要素
+        const elDate = document.getElementById('date');
+        const elTime = document.getElementById('time');
+        const elMs = document.getElementById('ms');
+        const elGauge = document.getElementById('gauge');
+        const elOffsetInput = document.getElementById('offset-input');
+        const elMetroInput = document.getElementById('metro-trigger');
+        const elMetroVal = document.getElementById('current-metro-val');
+        const elAudioBtn = document.getElementById('audio-init-btn');
+
+        // メインループ (RequestAnimationFrame)
+        function update() {
+            const now = Date.now();
+            const adjustedTime = now + userOffset;
+            
+            // JST (UTC+9) の計算
+            // 現在のUTC時刻に9時間を足す
+            const jstTime = new Date(adjustedTime + (9 * 60 * 60 * 1000)); 
+            
+            // JSTの日時を取得 (getUTC* メソッドを使うことでUTC+9した時刻そのものを扱える)
+            const Y = jstTime.getUTCFullYear();
+            const M = String(jstTime.getUTCMonth() + 1).padStart(2, '0');
+            const D = String(jstTime.getUTCDate()).padStart(2, '0');
+            const h = String(jstTime.getUTCHours()).padStart(2, '0');
+            const m = String(jstTime.getUTCMinutes()).padStart(2, '0');
+            const s = String(jstTime.getUTCSeconds()).padStart(2, '0');
+            const ms = jstTime.getUTCMilliseconds();
+            const msStr = String(ms).padStart(3, '0');
+
+            // 表示更新
+            elDate.textContent = `${Y}/${M}/${D}`;
+            elTime.textContent = `${h}:${m}:${s}`;
+            elMs.textContent = `.${msStr}`;
+
+            // ゲージ更新 (.999 -> .000 にかけて減っていく)
+            // 999msのとき幅100%, 0msのとき幅0% とする
+            // 視覚的には「次の秒へ向かってバーが減っていく」動き
+            const percentage = (ms / 1000) * 100;
+            elGauge.style.width = `${percentage}%`;
+
+            // メトロノーム音の判定
+            checkMetronome(ms);
+
+            requestAnimationFrame(update);
+        }
+
+        // 音声処理
+        function checkMetronome(currentMs) {
+            if (!isAudioEnabled || !audioCtx) return;
+
+            // 直前のフレームのミリ秒と現在のミリ秒を比較して、トリガーを跨いだか判定
+            // ケース1: 単純な通過 (例: トリガー500ms, 前490ms -> 今510ms)
+            // ケース2: 秒またぎ (例: トリガー0ms, 前990ms -> 今10ms)
+            
+            const target = parseInt(elMetroInput.value, 10);
+            metronomeTriggerMs = target;
+            elMetroVal.textContent = target;
+
+            let shouldPlay = false;
+
+            if (lastFrameTimeMs !== -1) {
+                // 秒が変わった（ラップアラウンドした）場合
+                if (currentMs < lastFrameTimeMs) {
+                    // もしターゲットが "前の秒の最後" から "今の秒の最初" の間にあれば鳴らす
+                    // 例: target=0, last=990, current=10 -> 鳴る
+                    if (target >= lastFrameTimeMs || target <= currentMs) {
+                        shouldPlay = true;
+                    }
+                } else {
+                    // 同一秒内での推移
+                    // last < target <= current
+                    if (lastFrameTimeMs < target && currentMs >= target) {
+                        shouldPlay = true;
+                    }
+                }
+            }
+
+            if (shouldPlay) {
+                playBeep();
+            }
+
+            lastFrameTimeMs = currentMs;
+        }
+
+        function playBeep() {
+            // 短く鋭い音 (Sine波)
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // 880Hz (A5)
+            
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // ユーザー操作関連
+        function adjustOffset(val) {
+            userOffset += val;
+            elOffsetInput.value = userOffset;
+        }
+
+        function setOffset(val) {
+            userOffset = parseInt(val, 10);
+        }
+
+        function toggleAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            // AudioContextがsuspendedならresumeする（ブラウザポリシー対策）
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            isAudioEnabled = !isAudioEnabled;
+            
+            if (isAudioEnabled) {
+                elAudioBtn.textContent = "Sound: ON";
+                elAudioBtn.classList.add('active');
+                // テスト音を一瞬鳴らす
+                playBeep(); 
+            } else {
+                elAudioBtn.textContent = "Sound: OFF";
+                elAudioBtn.classList.remove('active');
+            }
+        }
+
+        // 初期化
+        requestAnimationFrame(update);
+
+    </script>
+</body>
+</html>
