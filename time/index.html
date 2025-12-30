@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JST Precision Clock (0.5s Cycle)</title>
+    <title>JST Precision Clock (Custom Cycle)</title>
     <style>
         :root {
             --bg-color: #1a1a1a;
@@ -60,7 +60,7 @@
         .gauge-bar {
             height: 100%;
             background-color: var(--gauge-color);
-            width: 100%; /* 初期値満タン */
+            width: 100%;
         }
 
         /* コントロールパネル */
@@ -87,7 +87,7 @@
             color: #ccc;
         }
 
-        input[type="number"] {
+        select, input[type="number"] {
             background: #333;
             border: 1px solid #555;
             color: white;
@@ -130,6 +130,13 @@
             font-weight: bold;
             font-size: 1rem;
         }
+        
+        .divider {
+            grid-column: span 2;
+            height: 1px;
+            background: #444;
+            margin: 10px 0;
+        }
 
     </style>
 </head>
@@ -148,22 +155,45 @@
     </div>
 
     <div class="controls">
-        <div class="control-group">
+        <div class="control-group" style="grid-column: span 2;">
             <label>Offset Adjustment (ms)</label>
             <div class="btn-group">
                 <button onclick="adjustOffset(10)">+10</button>
                 <button onclick="adjustOffset(1)">+1</button>
-                <input type="number" id="offset-input" value="0" onchange="setOffset(this.value)">
+                <input type="number" id="offset-input" value="0" onchange="setOffset(this.value)" style="width: 80px;">
                 <button onclick="adjustOffset(-1)">-1</button>
                 <button onclick="adjustOffset(-10)">-10</button>
             </div>
         </div>
 
+        <div class="divider"></div>
+
         <div class="control-group">
-            <label>Metronome Trigger (0-499ms)</label>
-            <input type="number" id="metro-trigger" value="0" min="0" max="499">
-            <div style="margin-top: 5px; font-size: 0.8rem; color: #888;">
-                Cycle: 0.5s / Trigger: <span id="current-metro-val">0</span>ms
+            <label>Gauge Cycle</label>
+            <select id="gauge-interval">
+                <option value="500">0.5s (500ms)</option>
+                <option value="1000">1.0s (1000ms)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Metronome Cycle</label>
+            <select id="metro-interval" onchange="resetMetroState()">
+                <option value="500">0.5s (500ms)</option>
+                <option value="1000">1.0s (1000ms)</option>
+            </select>
+        </div>
+
+        <div class="control-group" style="grid-column: span 2;">
+            <label>Metronome Trigger (0-999ms)</label>
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+                <input type="number" id="metro-trigger" value="0" min="0" max="999" style="width: 100px;">
+                <span style="font-size: 0.8rem; color: #888;">
+                    Effective: <span id="current-metro-val">0</span>ms
+                </span>
+            </div>
+            <div style="text-align:center; font-size: 0.75rem; color: #666; margin-top: 5px;">
+                ※ If Trigger > Cycle, it wraps (e.g., 600ms in 0.5s mode = 100ms)
             </div>
         </div>
 
@@ -174,15 +204,20 @@
         let userOffset = 0;
         let isAudioEnabled = false;
         let audioCtx = null;
-        let lastCycleMs = -1; // 0-499のサイクル内での前回の値
+        let lastMetroCycleMs = -1; 
 
+        // DOM要素
         const elDate = document.getElementById('date');
         const elTime = document.getElementById('time');
         const elMs = document.getElementById('ms');
         const elGauge = document.getElementById('gauge');
         const elOffsetInput = document.getElementById('offset-input');
-        const elMetroInput = document.getElementById('metro-trigger');
+        
+        const elGaugeInterval = document.getElementById('gauge-interval');
+        const elMetroInterval = document.getElementById('metro-interval');
+        const elMetroTrigger = document.getElementById('metro-trigger');
         const elMetroVal = document.getElementById('current-metro-val');
+        
         const elAudioBtn = document.getElementById('audio-init-btn');
 
         function update() {
@@ -206,42 +241,43 @@
             elTime.textContent = `${h}:${m}:${s}`;
             elMs.textContent = `.${msStr}`;
 
-            // --- 0.5秒周期ロジック ---
-            // 0-499ms と 500-999ms を同じ 0-499 のサイクルとして扱う
-            const cycleMs = ms % 500; 
-
-            // ゲージ更新: 
-            // サイクル開始時(0ms) = 100% (Full)
-            // サイクル終了時(499ms) -> 0% (Empty)
-            // つまり「減っていく」ゲージ
-            const percentage = 100 - ((cycleMs / 500) * 100);
+            // --- ゲージ更新ロジック ---
+            const gaugeCycle = parseInt(elGaugeInterval.value, 10);
+            const currentGaugeMs = ms % gaugeCycle;
+            // 100% -> 0% へ減っていく計算
+            const percentage = 100 - ((currentGaugeMs / gaugeCycle) * 100);
             elGauge.style.width = `${percentage}%`;
 
-            // メトロノーム判定
-            checkMetronome(cycleMs);
+            // --- メトロノーム判定ロジック ---
+            const metroCycle = parseInt(elMetroInterval.value, 10);
+            const currentMetroMs = ms % metroCycle;
+            checkMetronome(currentMetroMs, metroCycle);
 
             requestAnimationFrame(update);
         }
 
-        function checkMetronome(currentCycleMs) {
+        function checkMetronome(currentCycleMs, cycleDuration) {
             if (!isAudioEnabled || !audioCtx) return;
 
-            const target = parseInt(elMetroInput.value, 10);
-            // 入力が500以上になっていた場合のガード
-            const safeTarget = Math.min(Math.max(target, 0), 499);
-            elMetroVal.textContent = safeTarget;
+            const rawTarget = parseInt(elMetroTrigger.value, 10);
+            // サイクル設定に合わせてターゲットを正規化 (例: 500msサイクルで入力600なら100として扱う)
+            const target = rawTarget % cycleDuration;
+            elMetroVal.textContent = target;
 
             let shouldPlay = false;
 
-            if (lastCycleMs !== -1) {
-                // サイクルのリセットが発生した（例: 490 -> 10）
-                if (currentCycleMs < lastCycleMs) {
-                    if (safeTarget >= lastCycleMs || safeTarget <= currentCycleMs) {
+            if (lastMetroCycleMs !== -1) {
+                // サイクルのリセットが発生したか判定
+                // (例: 490 -> 10, または 990 -> 10)
+                if (currentCycleMs < lastMetroCycleMs) {
+                    // ラップアラウンド時: 
+                    // 「前回の終わり」～「今回の始め」の間にターゲットが含まれるか
+                    if (target >= lastMetroCycleMs || target <= currentCycleMs) {
                         shouldPlay = true;
                     }
                 } else {
-                    // 同一サイクル内の進行 (例: 100 -> 120)
-                    if (lastCycleMs < safeTarget && currentCycleMs >= safeTarget) {
+                    // 通常進行時
+                    if (lastMetroCycleMs < target && currentCycleMs >= target) {
                         shouldPlay = true;
                     }
                 }
@@ -251,7 +287,12 @@
                 playBeep();
             }
 
-            lastCycleMs = currentCycleMs;
+            lastMetroCycleMs = currentCycleMs;
+        }
+
+        function resetMetroState() {
+            // インターバル変更時に誤発火しないようリセット
+            lastMetroCycleMs = -1;
         }
 
         function playBeep() {
