@@ -259,7 +259,9 @@
         function checkMetronome(currentCycleMs, cycleDuration) {
             if (!isAudioEnabled || !audioCtx) return;
 
-            const rawTarget = parseInt(elMetroTrigger.value, 10);
+            // こちらも念のため NaN 対策 (空欄なら0扱い)
+            const rawInput = parseInt(elMetroTrigger.value, 10);
+            const rawTarget = isNaN(rawInput) ? 0 : rawInput;
             // サイクル設定に合わせてターゲットを正規化 (例: 500msサイクルで入力600なら100として扱う)
             const target = rawTarget % cycleDuration;
             elMetroVal.textContent = target;
@@ -318,7 +320,17 @@
         }
 
         function setOffset(val) {
-            userOffset = parseInt(val, 10);
+            // 文字列を整数へ変換
+            const parsed = parseInt(val, 10);
+            
+            // NaN (空文字や不正な文字) の場合は 0 として扱う
+            if (isNaN(parsed)) {
+                userOffset = 0;
+                // UI上も空欄のままだと分かりにくいので 0 に戻す
+                elOffsetInput.value = 0;
+            } else {
+                userOffset = parsed;
+            }
         }
 
         function toggleAudio() {
