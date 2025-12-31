@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>まんにです＞＜</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+    .success {
+      color: blue;
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-top: 10px;
+    }
+    .fail {
+      color: red;
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-top: 10px;
+    }
+    a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 10px;
+      background-color: #1da1f2;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <script type="text/javascript">
+    let buf = "";
+    
+    // 終了条件の文字列
+    const targetSuccess = "まんに";
+    const targetFail = "まんね";
+
+    while (true) {
+      // 0〜9の乱数を生成
+      const r = Math.floor(Math.random() * 10);
+      let char = "";
+
+      // 確率分布の設定
+      // 0       : ね (1/10)
+      // 1, 2, 3 : ま (3/10)
+      // 4, 5, 6 : ん (3/10)
+      // 7, 8, 9 : に (3/10)
+      if (r === 0) {
+        char = "ね";
+      } else if (r <= 3) {
+        char = "ま";
+      } else if (r <= 6) {
+        char = "ん";
+      } else {
+        char = "に";
+      }
+
+      buf += char;
+
+      // 成功判定 (まんに)
+      if (buf.endsWith(targetSuccess)) {
+        document.write(buf);
+        const msg = buf.length + "文字目で" + targetSuccess + "が完成しました！";
+        document.write('<div class="success">' + msg + '</div>');
+        
+        // ツイートリンク (URLは適宜ご自身のものに変更してください)
+        const tweetUrl = "https://phocom.github.io/others/manni_challenge"; 
+        const tweetText = encodeURIComponent(msg + "\n" + tweetUrl);
+        document.write(`<a href="https://twitter.com/intent/tweet?text=${tweetText}" target="_blank">結果をツイート</a>`);
+        break;
+      }
+
+      // 失敗判定 (まんね)
+      if (buf.endsWith(targetFail)) {
+        document.write(buf);
+        const msg = buf.length + "文字目で" + targetFail + "が完成してしまいました…";
+        document.write('<div class="fail">' + msg + '</div>');
+        
+        // ツイートリンク
+        const tweetUrl = "https://phocom.github.io/others/manni_challenge";
+        const tweetText = encodeURIComponent(msg + "\n" + tweetUrl);
+        document.write(`<a href="https://twitter.com/intent/tweet?text=${tweetText}" target="_blank">結果をツイート</a>`);
+        break;
+      }
+    }
+  </script>
+</body>
+
+</html>
