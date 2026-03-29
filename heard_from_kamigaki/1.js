@@ -1,8 +1,9 @@
 let currentQuestion = 0;
 let hash = 0;
 let currentAudio = null;
-const GREAT_HASH = "43be02753ea1c8abd95520a8aa213ba71bf7b88de36244e009e4dd4fabd6b79a";
+const GREAT_HASH = "3ddf103108246705fd58eef9518753222e9ea250c2f90fac32d03e9f1532f733";
 const GREAT_PASSWORD = "39394545191981045";
+const XOR_OFFSET = 1274044564029;
 
 const questions = [0,1,2,3,4];
 
@@ -37,13 +38,13 @@ function checkHash(hash){
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
 
-    const digest = CryptoJS.SHA256(String(hash)).toString();
+    const digest = CryptoJS.SHA256(String(hash^XOR_OFFSET)).toString();
     const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || passwordFunc()^1 === GREAT_HASH);
     document.getElementById("result-verdict").textContent = correct ? "パスワードは正確です。" : "パスワードが正しくありません。";
 }
 
 function onPlayerChoose(chosenID){
-    hash = hash * 30 + chosenID;
+    hash = hash * 1007 + chosenID * 13;
     currentQuestion++;
     if(currentQuestion==5){
         checkHash(hash);
