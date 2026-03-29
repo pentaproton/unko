@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>heard from kamigaki</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 40px;
+      font-family: sans-serif;
+    }
+
+    button {
+      width: 80px;
+      height: 80px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #original-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    #choices-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 80px);
+      gap: 8px;
+    }
+
+    #quiz {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    #start-screen button {
+      width: auto;
+      height: auto;
+      padding: 12px 32px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="start-screen">
+    <p>&#x26a0;&#xfe0f; このクイズでは音が鳴ります。音量にご注意ください。</p>
+    <button onclick="startQuiz()">スタート</button>
+  </div>
+
+  <div id="quiz">
+  <div id="original-row">
+    <button onclick="onPlayerChoose(0)">original</button>
+  </div>
+
+  <div id="choices-grid">
+    <button onclick="onPlayerChoose(1)">1</button>
+    <button onclick="onPlayerChoose(2)">2</button>
+    <button onclick="onPlayerChoose(3)">3</button>
+    <button onclick="onPlayerChoose(4)">4</button>
+    <button onclick="onPlayerChoose(5)">5</button>
+    <button onclick="onPlayerChoose(6)">6</button>
+    <button onclick="onPlayerChoose(7)">7</button>
+    <button onclick="onPlayerChoose(8)">8</button>
+    <button onclick="onPlayerChoose(9)">9</button>
+    <button onclick="onPlayerChoose(10)">10</button>
+    <button onclick="onPlayerChoose(11)">11</button>
+    <button onclick="onPlayerChoose(12)">12</button>
+    <button onclick="onPlayerChoose(13)">13</button>
+    <button onclick="onPlayerChoose(14)">14</button>
+    <button onclick="onPlayerChoose(15)">15</button>
+    <button onclick="onPlayerChoose(16)">16</button>
+    <button onclick="onPlayerChoose(17)">17</button>
+    <button onclick="onPlayerChoose(18)">18</button>
+    <button onclick="onPlayerChoose(19)">19</button>
+    <button onclick="onPlayerChoose(20)">20</button>
+    <button onclick="onPlayerChoose(21)">21</button>
+    <button onclick="onPlayerChoose(22)">22</button>
+    <button onclick="onPlayerChoose(23)">23</button>
+    <button onclick="onPlayerChoose(24)">24</button>
+    <button onclick="onPlayerChoose(25)">25</button>
+    <button onclick="onPlayerChoose(26)">26</button>
+    <button onclick="onPlayerChoose(27)">27</button>
+    <button onclick="onPlayerChoose(28)">28</button>
+    <button onclick="onPlayerChoose(29)">29</button>
+    <button onclick="onPlayerChoose(30)">30</button>
+  </div>
+  </div>
+
+  <script src="1.js"></script>
+</body>
+</html>
