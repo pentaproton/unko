@@ -41,7 +41,9 @@ function checkHash(hash){
 
     const digest = CryptoJS.SHA256(String(hash)).toString();
     const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || (1^passwordFunc()) === GREAT_HASH);
-    document.getElementById("result-verdict").textContent = correct ? "パスワードは正確です。" : "パスワードが正しくありません。";
+    const passwordProb = correct ? 100 : Math.floor(Math.random() * Math.random() * 91);
+
+    document.getElementById("result-verdict").textContent = "パスワードの正確さ: " + ((passwordProb<25) ? 0 : passwordProb)  + "%" + ((correct | (passwordProb<25)) ? "" : "(適当)");
 }
 
 function onPlayerChoose(chosenID){
