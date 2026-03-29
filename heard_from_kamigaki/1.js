@@ -34,11 +34,12 @@ function passwordFunc(){
 }
 
 function checkHash(hash){
+    hash ^= XOR_OFFSET;
     document.getElementById("quiz").style.display = "none";
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
 
-    const digest = CryptoJS.SHA256(String(hash^XOR_OFFSET)).toString();
+    const digest = CryptoJS.SHA256(String(hash)).toString();
     const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || passwordFunc()^1 === GREAT_HASH);
     document.getElementById("result-verdict").textContent = correct ? "パスワードは正確です。" : "パスワードが正しくありません。";
 }
