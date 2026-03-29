@@ -1,9 +1,9 @@
 let currentQuestion = 0;
 let hash = 0;
 let currentAudio = null;
-const GREAT_HASH = "3ddf103108246705fd58eef9518753222e9ea250c2f90fac32d03e9f1532f733";
+const GREAT_HASH = "4b54fbaf7c941c131509f825f2d4ca1ad4e3f7786a385660f0a051ca419925ab";
 const GREAT_PASSWORD = "39394545191981045";
-const XOR_OFFSET = 1274044564029;
+const XOR_OFFSET = 1274044564029n;
 
 const questions = [0,1,2,3,4];
 
@@ -34,13 +34,13 @@ function passwordFunc(){
 }
 
 function checkHash(hash){
-    hash ^= XOR_OFFSET;
+    hash = Number(BigInt(hash) ^ XOR_OFFSET);
     document.getElementById("quiz").style.display = "none";
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
 
     const digest = CryptoJS.SHA256(String(hash)).toString();
-    const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || passwordFunc()^1 === GREAT_HASH);
+    const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || (1^passwordFunc()) === GREAT_HASH);
     document.getElementById("result-verdict").textContent = correct ? "パスワードは正確です。" : "パスワードが正しくありません。";
 }
 
