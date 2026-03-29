@@ -38,6 +38,12 @@
       gap: 24px;
     }
 
+    #start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     #start-screen button {
       width: auto;
       height: auto;
@@ -49,11 +55,12 @@
 <body>
 
   <div id="start-screen">
-    <p>&#x26a0;&#xfe0f; このクイズでは音が鳴ります。音量にご注意ください。</p>
+    <p>⚠⚠⚠⚠⚠音が鳴ります⚠⚠⚠⚠⚠</p>
     <button onclick="startQuiz()">スタート</button>
   </div>
 
   <div id="quiz">
+  <p id="question-number"></p>
   <div id="original-row">
     <button onclick="onPlayerChoose(0)">original</button>
   </div>
@@ -90,6 +97,10 @@
     <button onclick="onPlayerChoose(29)">29</button>
     <button onclick="onPlayerChoose(30)">30</button>
   </div>
+  </div>
+
+  <div id="result" style="display:none;">
+    <p id="result-hash"></p>
   </div>
 
   <script src="1.js"></script>
