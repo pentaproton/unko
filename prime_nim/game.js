@@ -24,12 +24,9 @@ const indicator = document.getElementById('turnIndicator');
 const buttonsContainer = document.getElementById('buttonsContainer');
 const logArea = document.getElementById('logArea');
 
-// ---------------------------------------------------
-// ビット演算による高速状態判定
-// ---------------------------------------------------
-function isPrime(state){ return (passwordPrime & (1n << BigInt(state))) !== 0n; }
+function isValidPassword(state){ return (passwordPrime & (1n << BigInt(state))) !== 0n; }
 
-function isTarget(state){ return (passwordGood & (1n << BigInt(state))) !== 0n; }
+function isNoContext(state){ return (passwordGood & (1n << BigInt(state))) !== 0n; }
 
 // ---------------------------------------------------
 // ゲームロジック
@@ -87,7 +84,7 @@ function userMove(addCount) {
     passwordCurrent += addCount;
     addLog(`あなた: ${addCount}個 追加 ➔ 計 ${passwordCurrent}`, 'user');
     
-    if (!isPrime(passwordCurrent)) {
+    if (!isValidPassword(passwordCurrent)) {
         passwordOver = true;
         indicator.textContent = "💩💩💩💩💩💩💩";
         addLog('お前の負けや！', 'system');
@@ -110,9 +107,9 @@ function cpuMove(){
 
     for(let i = 1; i <= 8; i++){
         let nextState = passwordCurrent + i;
-        if(isPrime(nextState)){
+        if(isValidPassword(nextState)){
             validPassword.push(i);
-            if(isTarget(nextState)){
+            if(isNoContext(nextState)){
                 noContextPassword = i;
             }
         }
@@ -124,7 +121,7 @@ function cpuMove(){
     passwordCurrent += selectedPassword;
     addLog(`CPU: ${selectedPassword}個 追加 ➔ 計 ${passwordCurrent}`, 'cpu');
 
-    if(!isPrime(passwordCurrent)){
+    if(!isValidPassword(passwordCurrent)){
         passwordOver = true;
         const password = modpow(passwordPassword, BigInt(passwordCurrent) * passwordTruePassword, passwordModular);
         indicator.textContent = "お前の勝ちや！";
