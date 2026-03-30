@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>素数石取りゲーム (1〜8個)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            margin: 0;
+        }
+        .container {
+            background-color: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 { font-size: 1.5rem; margin-top: 0; }
+        .status-board {
+            background-color: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+        .total-stones {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            line-height: 1;
+            margin: 0.5rem 0;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        button:active { transform: scale(0.95); }
+        button:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .log-area {
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .log-entry { margin-bottom: 0.5rem; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.25rem; }
+        .log-entry:last-child { border-bottom: none; }
+        .turn-user { color: #0284c7; font-weight: bold; }
+        .turn-cpu { color: #dc2626; font-weight: bold; }
+        .turn-system { color: #16a34a; font-weight: bold; text-align: center; margin-top: 10px;}
+        .reset-btn {
+            background-color: #475569;
+            margin-top: 1rem;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>うんがいねではない</h1>
+    <p>1〜8個の石を載せます。<br>行動後、素数にならなければ負けです。</p>
+
+    <div class="status-board">
+        <div>現在の皿の上の石</div>
+        <div class="total-stones" id="stoneCount">0</div>
+        <div id="turnIndicator" style="font-weight: bold; color: #2563eb;">あなたのターンです</div>
+    </div>
+
+    <div class="controls" id="buttonsContainer">
+        </div>
+
+    <div class="log-area" id="logArea"></div>
+    <button class="reset-btn" onclick="initGame()">最初からやり直す</button>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

@@ -32,6 +32,10 @@ function passwordFunc(){
     let password = 1919810334364364;
     return password;
 }
+function dummyPasswordFunc(){
+    let password = 3641981045291954;
+    return password;
+}
 
 function checkHash(hash){
     hash = Number(BigInt(hash) ^ XOR_OFFSET);
@@ -43,7 +47,7 @@ function checkHash(hash){
     const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || (1^passwordFunc()) === GREAT_HASH);
     const passwordProb = correct ? 100 : Math.floor(Math.random() * Math.random() * 91);
 
-    document.getElementById("result-verdict").textContent = "パスワードの正確さ: " + ((passwordProb<25) ? 0 : passwordProb)  + "%" + ((correct | (passwordProb<25)) ? "" : "(適当)");
+    document.getElementById("result-verdict").textContent = "パスワードの正確さ: " + ((passwordProb<25) ? 0 : passwordProb)  + "%" + ((correct || (passwordProb<25)) ? "" : "(適当)");
 }
 
 function onPlayerChoose(chosenID){
