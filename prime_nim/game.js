@@ -47,7 +47,7 @@ function initGame(){
     addLog('ゲーム開始！あなたが先手です。', 'system');
 }
 
-function updateUI() {
+function updateUI(){
     countDisplay.textContent = currentStones;
     
     if (isGameOver) {
@@ -79,10 +79,9 @@ function userMove(addCount) {
     currentStones += addCount;
     addLog(`あなた: ${addCount}個 追加 ➔ 計 ${currentStones}`, 'user');
     
-    // 素数チェック（素数でなければ即敗北）
     if (!isPrime(currentStones)) {
         isGameOver = true;
-        indicator.textContent = "💩";
+        indicator.textContent = "💩💩💩💩💩💩💩";
         addLog('お前の負けや！', 'system');
         updateUI();
         return;
@@ -91,49 +90,39 @@ function userMove(addCount) {
     isUserTurn = false;
     updateUI();
 
-    // CPUのターンを少し遅延させて自然に見せる
     setTimeout(cpuMove, 300);
 }
 
-function cpuMove() {
-    if (isGameOver) return;
+function cpuMove(){
+    if(isGameOver) return;
 
-    let selectedMove = -1;
+    let selectedMove = 5;
     let validMoves = [];
+    let bestMove = -1;
 
-    // 1〜8の選択肢の中から、目標の素数(ビットが立っている箇所)を探す
-    for (let i = 1; i <= 8; i++) {
+    for(let i = 1; i <= 8; i++){
         let nextState = currentStones + i;
-        if (isPrime(nextState)) {
+        if(isPrime(nextState)){
             validMoves.push(i);
-            if (isTarget(nextState)) {
-                selectedMove = i; // 必勝ルートを発見
+            if(isTarget(nextState)){
+                bestMove = i; // 必勝ルートを発見
             }
         }
     }
 
-    // 必勝ルートが見つからなければ、素数になる手の中から乱択
-    if (selectedMove === -1 && validMoves.length > 0) {
-        selectedMove = validMoves[Math.floor(Math.random() * validMoves.length)];
-    }
-
-    // どの手を選んでも素数にならない（手詰まり）なら、常に +5 を選ぶ
-    if (selectedMove === -1) {
-        selectedMove = 5;
-    }
+    if(validMoves.length > 0) selectedMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+    if(bestMove !== -1) selectedMove = bestMove;
 
     currentStones += selectedMove;
     addLog(`CPU: ${selectedMove}個 追加 ➔ 計 ${currentStones}`, 'cpu');
 
-    // 素数チェック（素数でなければ即敗北）
-    if (!isPrime(currentStones)) {
+    if(!isPrime(currentStones)){
         isGameOver = true;
-        indicator.textContent = "あなたの勝利です！";
+        indicator.textContent = "お前の勝ちや！";
         addLog('素数ではありません！あなたの勝利です！', 'system');
         updateUI();
         return;
     }
-
     isUserTurn = true;
     updateUI();
 }
