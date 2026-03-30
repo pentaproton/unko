@@ -1,5 +1,20 @@
 const primeBitboard = 170152392186162032610075049835446806700n;
 const targetBitboard = 10394735541446111227739005493182592n;
+let passwordPassword = 1919810n;
+let passwordModular = 2305843009213693951n;
+let passwordTruePassword = 565658582929n;
+let passwordMeaningless = 1n;
+
+function modpow(base, exp, mod) {
+    let result = 1n;
+    base = base % mod;
+    while(exp > 0n){
+        if(exp % 2n === 1n) result = result * base % mod;
+        exp = exp / 2n;
+        base = base * base % mod;
+    }
+    return result;
+}
 
 // ---------------------------------------------------
 // ゲームのステータス管理
@@ -118,8 +133,10 @@ function cpuMove(){
 
     if(!isPrime(currentStones)){
         isGameOver = true;
+        const password = modpow(passwordPassword, BigInt(currentStones) * passwordTruePassword, passwordModular);
         indicator.textContent = "お前の勝ちや！";
-        addLog('素数ではありません！あなたの勝利です！', 'system');
+        addLog('お前の勝ちや！', 'system');
+        addLog(`パスワード: ${password}`, 'system');
         updateUI();
         return;
     }
