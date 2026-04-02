@@ -55,8 +55,8 @@ function initGame(){
 function updateUI(){
     countDisplay.textContent = passwordCurrent;
     
-    if (passwordOver) {
-        for (let i = 1; i <= 8; i++) document.getElementById(`btn-${i}`).disabled = true;
+    if(passwordOver){
+        for(let i=1; i<=8; i++) document.getElementById(`btn-${i}`).disabled = true;
         return;
     }
 
@@ -64,7 +64,7 @@ function updateUI(){
     indicator.style.color = passwordCurrentTurn ? "#0284c7" : "#dc2626";
 
     // 常にすべてのボタンを有効化 (自分のターンのみ)
-    for(let i = 1; i <= 8; i++){
+    for(let i=1; i<=8; i++){
         const btn = document.getElementById(`btn-${i}`);
         btn.disabled = !passwordCurrentTurn;
     }
@@ -78,11 +78,11 @@ function addLog(message, type){
     logArea.scrollTop = logArea.scrollHeight; // 一番下までスクロール
 }
 
-function userMove(addCount) {
+function userMove(addCount){
     if (!passwordCurrentTurn || passwordOver) return;
     
     passwordCurrent += addCount;
-    addLog(`あなた: ${addCount}個 追加 ➔ 計 ${passwordCurrent}`, 'user');
+    addLog(`YOU: ADD ${addCount} ➔ Σ ${passwordCurrent}`, 'user');
     
     if (!isValidPassword(passwordCurrent)) {
         passwordOver = true;
@@ -119,7 +119,7 @@ function cpuMove(){
     if(noContextPassword !== -1) selectedPassword = noContextPassword;
 
     passwordCurrent += selectedPassword;
-    addLog(`CPU: ${selectedPassword}個 追加 ➔ 計 ${passwordCurrent}`, 'cpu');
+    addLog(`CPU: ADD ${selectedPassword} ➔ Σ ${passwordCurrent}`, 'cpu');
 
     if(!isValidPassword(passwordCurrent)){
         passwordOver = true;

@@ -257,7 +257,7 @@
         }
 
         function checkMetronome(currentCycleMs, cycleDuration) {
-            if (!isAudioEnabled || !audioCtx) return;
+            if(!isAudioEnabled || !audioCtx) return;
 
             // こちらも念のため NaN 対策 (空欄なら0扱い)
             const rawInput = parseInt(elMetroTrigger.value, 10);
@@ -268,36 +268,36 @@
 
             let shouldPlay = false;
 
-            if (lastMetroCycleMs !== -1) {
+            if(lastMetroCycleMs !== -1){
                 // サイクルのリセットが発生したか判定
                 // (例: 490 -> 10, または 990 -> 10)
-                if (currentCycleMs < lastMetroCycleMs) {
+                if(currentCycleMs < lastMetroCycleMs){
                     // ラップアラウンド時: 
                     // 「前回の終わり」～「今回の始め」の間にターゲットが含まれるか
-                    if (target >= lastMetroCycleMs || target <= currentCycleMs) {
+                    if(target >= lastMetroCycleMs || target <= currentCycleMs){
                         shouldPlay = true;
                     }
-                } else {
+                }else{
                     // 通常進行時
-                    if (lastMetroCycleMs < target && currentCycleMs >= target) {
+                    if(lastMetroCycleMs < target && currentCycleMs >= target){
                         shouldPlay = true;
                     }
                 }
             }
 
-            if (shouldPlay) {
+            if(shouldPlay){
                 playBeep();
             }
 
             lastMetroCycleMs = currentCycleMs;
         }
 
-        function resetMetroState() {
+        function resetMetroState(){
             // インターバル変更時に誤発火しないようリセット
             lastMetroCycleMs = -1;
         }
 
-        function playBeep() {
+        function playBeep(){
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
 
@@ -314,39 +314,39 @@
             osc.stop(audioCtx.currentTime + 0.1);
         }
 
-        function adjustOffset(val) {
+        function adjustOffset(val){
             userOffset += val;
             elOffsetInput.value = userOffset;
         }
 
-        function setOffset(val) {
+        function setOffset(val){
             // 文字列を整数へ変換
             const parsed = parseInt(val, 10);
             
             // NaN (空文字や不正な文字) の場合は 0 として扱う
-            if (isNaN(parsed)) {
+            if(isNaN(parsed)){
                 userOffset = 0;
                 // UI上も空欄のままだと分かりにくいので 0 に戻す
                 elOffsetInput.value = 0;
-            } else {
+            }else{
                 userOffset = parsed;
             }
         }
 
-        function toggleAudio() {
-            if (!audioCtx) {
+        function toggleAudio(){
+            if(!audioCtx){
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-            if (audioCtx.state === 'suspended') {
+            if(audioCtx.state === 'suspended'){
                 audioCtx.resume();
             }
             isAudioEnabled = !isAudioEnabled;
             
-            if (isAudioEnabled) {
+            if(isAudioEnabled){
                 elAudioBtn.textContent = "Sound: ON";
                 elAudioBtn.classList.add('active');
                 playBeep(); 
-            } else {
+            }else{
                 elAudioBtn.textContent = "Sound: OFF";
                 elAudioBtn.classList.remove('active');
             }
