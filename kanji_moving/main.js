@@ -35,9 +35,9 @@ function createBouncingElement(text, href, className, speedRange) {
 }
 
 window.onload = () => {
-    const numDummies = Math.floor(rng(10, 25));
+    const numDummies = Math.floor(rng(10, 40));
     for(let i = 0; i < numDummies; i++){
-        elementsData.push(createBouncingElement(selectedPair.b, LINK_B, "linkB", [2, 7]));
+        elementsData.push(createBouncingElement(selectedPair.b, LINK_B, "linkB", [2, 15]));
     }
     elementsData.push(createBouncingElement(selectedPair.a, LINK_A, "linkA", [2, 10]));
     alert(selectedPair.a + "を押せ！");
