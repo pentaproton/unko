@@ -11,90 +11,24 @@
             padding: 0;
             overflow: hidden; /* スクロールバーを非表示にする */
             background-color: #111; /* 背景色（暗め） */
-            font-family: sans-serif;
+            font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "ヒラギノ角ゴ ProN", "Meiryo", "Helvetica Neue", Arial, sans-serif;
         }
 
         /* 動く文字列の基本スタイル */
         .bouncing-link {
             position: absolute;
-            font-size: 2rem;
+            font-size: 7rem;
             font-weight: bold;
             text-decoration: none;
             white-space: nowrap;
         }
 
-        /* 文字列Aのスタイル */
-        #linkA {
-            color: #fff;
-        }
+        .linkA { color: #fff; }
+        .linkB { color: #fff; }
 
-        /* 文字列Bのスタイル */
-        #linkB {
-            color: #fff;
-        }
     </style>
 </head>
 <body>
-
-    <a href="https://your-username.github.io/page-a" id="linkA" class="bouncing-link">文字列A</a>
-    <a href="https://your-username.github.io/page-b" id="linkB" class="bouncing-link">文字列B</a>
-
-    <script>
-        // ページ読み込み時にアラートを表示
-        window.onload = () => {
-            alert("文字列Aを押してください");
-            
-            // アラートを閉じた後にアニメーションを開始
-            requestAnimationFrame(update);
-        };
-
-        // 要素の取得
-        const elemA = document.getElementById('linkA');
-        const elemB = document.getElementById('linkB');
-
-        // 文字列Aの初期状態（位置と速度）
-        let xA = Math.random() * (window.innerWidth - 100);
-        let yA = Math.random() * (window.innerHeight - 50);
-        let dxA = 2.5; // X方向の速度
-        let dyA = 2.0; // Y方向の速度
-
-        // 文字列Bの初期状態（位置と速度）
-        let xB = Math.random() * (window.innerWidth - 100);
-        let yB = Math.random() * (window.innerHeight - 50);
-        let dxB = -2.0; // X方向の速度
-        let dyB = 2.5; // Y方向の速度
-
-        // 毎フレーム実行されるアニメーション処理
-        function update() {
-            // 現在のウィンドウサイズと要素のサイズを取得（リサイズ対応）
-            const winWidth = window.innerWidth;
-            const winHeight = window.innerHeight;
-            const rectA = elemA.getBoundingClientRect();
-            const rectB = elemB.getBoundingClientRect();
-
-            // --- 文字列Aの移動と壁の反射判定 ---
-            xA += dxA;
-            yA += dyA;
-            if (xA <= 0 || xA + rectA.width >= winWidth) dxA *= -1;
-            if (yA <= 0 || yA + rectA.height >= winHeight) dyA *= -1;
-            
-            // 座標を適用
-            elemA.style.left = xA + 'px';
-            elemA.style.top = yA + 'px';
-
-            // --- 文字列Bの移動と壁の反射判定 ---
-            xB += dxB;
-            yB += dyB;
-            if (xB <= 0 || xB + rectB.width >= winWidth) dxB *= -1;
-            if (yB <= 0 || yB + rectB.height >= winHeight) dyB *= -1;
-            
-            // 座標を適用
-            elemB.style.left = xB + 'px';
-            elemB.style.top = yB + 'px';
-
-            // 次のフレームを要求
-            requestAnimationFrame(update);
-        }
-    </script>
+    <script type="text/javascript" src="main.js"></script>
 </body>
 </html>
