@@ -35,7 +35,7 @@ async function init(){
     message.textContent = `音声を読み込み中… 0 / ${questions.length * 100}`;
     try{
         await preloadAudio((n, total) => {
-            message.textContent = `音声ファイルを読み込み中… ${n-1 + Math.floor(Math.random() * 100)} / ${total * 100}`;
+            message.textContent = `音声ファイルを読み込み中… ${100*(n-2) + Math.floor(Math.random() * 200)} / ${total * 100}`;
         });
     }catch(e){
         message.textContent = `読み込み失敗！ブラウザを変えるか、ネット環境変えるかしてください: ${e.message}`;
