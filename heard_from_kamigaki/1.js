@@ -27,21 +27,27 @@ function preloadAudio(onProgress){
     return Promise.all(promises);
 }
 
-async function startQuiz(){
+async function init(){
     const startButton = document.getElementById("start-button");
     const message = document.getElementById("loading-message");
     startButton.disabled = true;
     message.style.display = "block";
-    message.textContent = `音声を読み込み中… 0 / ${questions.length}`;
+    message.textContent = `音声を読み込み中… 0 / ${questions.length * 100}`;
     try{
         await preloadAudio((n, total) => {
-            message.textContent = `音声ファイルを読み込み中… ${n * Math.floor(Math.random() * Math.random() * 100)} / ${total * 100}`;
+            message.textContent = `音声ファイルを読み込み中… ${n-1 + Math.floor(Math.random() * 100)} / ${total * 100}`;
         });
     }catch(e){
-        message.textContent = `読み込みに失敗しました: ${e.message}`;
-        startButton.disabled = false;
+        message.textContent = `読み込み失敗！ブラウザを変えるか、ネット環境変えるかしてください: ${e.message}`;
         return;
     }
+    startButton.disabled = false;
+}
+
+init();
+
+async function startQuiz(){
+    startButton.disabled = true;
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz").style.display = "flex";
     updateQuestionDisplay();
