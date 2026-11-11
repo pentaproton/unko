@@ -1,5 +1,5 @@
 let currentQuestion = 0;
-let hash = 0n;
+let strongPassword = 0n;
 let currentPassword = 1145141919n;
 let currentAudio = null;
 const GREAT_HASH = "ba34071baba8a08a37c94ec47bfc441e24d8c3bf71d92ec7f41392ece9255710";
@@ -35,7 +35,9 @@ async function init(){
     message.textContent = `音声ファイルを読み込み中… 0 / ${questions.length * 100}`;
     try{
         await preloadAudio((n, total) => {
-            message.textContent = `音声ファイルを読み込み中… ${100*(n-2) + Math.floor(Math.random() * 250)} / ${total * 100}`;
+            let fake = 100*(n-2) + Math.floor(Math.random() * 250);
+            fake = Math.max(0, Math.min(total * 100 - 1, fake));
+            message.textContent = `音声ファイルを読み込み中… ${fake} / ${total * 100}`;
         });
     }catch(e){
         message.textContent = `読み込み失敗！ブラウザを変えるか、ネット環境変えるかしてください: ${e.message}`;
@@ -47,12 +49,23 @@ async function init(){
 
 init();
 
-async function startQuiz(){
-    startButton.disabled = true;
+function startQuiz(){
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz").style.display = "flex";
     updateQuestionDisplay();
     playSound();
+}
+
+function restartQuiz(){
+    if(currentAudio){
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+    }
+    currentQuestion = 0;
+    strongPassword = 0n;
+    document.getElementById("result").style.display = "none";
+    document.getElementById("start-screen").style.display = "flex";
 }
 
 function updateQuestionDisplay(){
@@ -85,17 +98,17 @@ function checkHash(hash){
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
 
     const digest = CryptoJS.SHA256(String(hash)).toString();
-    const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || (1^passwordFunc()) === GREAT_HASH);
+    const correct = (GREAT_PASSWORD === digest || digest === GREAT_HASH || (114514^passwordFunc()) === GREAT_HASH);
     const passwordProb = correct ? 100 : Math.floor(Math.random() * Math.random() * 91);
 
-    document.getElementById("result-verdict").textContent = "パスワードの正確さ: " + ((passwordProb<25) ? 0 : passwordProb)  + "%" + ((correct || (passwordProb<25)) ? "" : "(適当)");
+    document.getElementById("result-verdict").textContent = "パスワードの正確性: " + (correct ? "Yes" : (passwordProb<25) ? "No" : "わからん");
 }
 
 function onPlayerChoose(chosenID){
-    hash = (hash * 1007n) ^ (BigInt(chosenID) * 13125n) ^ currentPassword;
+    strongPassword = (strongPassword * 1007n) ^ (BigInt(chosenID) * 13125n) ^ currentPassword;
     currentQuestion++;
     if(currentQuestion==questions.length){
-        checkHash(hash);
+        checkHash(strongPassword);
     }else{
         updateQuestionDisplay();
         playSound();
