@@ -32,7 +32,7 @@ async function init(){
     const message = document.getElementById("loading-message");
     startButton.disabled = true;
     message.style.display = "block";
-    message.textContent = `音声を読み込み中… 0 / ${questions.length * 100}`;
+    message.textContent = `音声ファイルを読み込み中… 0 / ${questions.length * 100}`;
     try{
         await preloadAudio((n, total) => {
             message.textContent = `音声ファイルを読み込み中… ${100*(n-2) + Math.floor(Math.random() * 250)} / ${total * 100}`;
