@@ -32,18 +32,15 @@ async function init(){
     const message = document.getElementById("loading-message");
     startButton.disabled = true;
     message.style.display = "block";
-    message.textContent = `音声ファイルを読み込み中… 0 / ${questions.length * 100}`;
+    message.textContent = `音声を読み込み中… 0 / ${questions.length * 100}`;
     try{
         await preloadAudio((n, total) => {
-            let fake = 100*(n-2) + Math.floor(Math.random() * 250);
-            fake = Math.max(0, Math.min(total * 100 - 1, fake));
-            message.textContent = `音声ファイルを読み込み中… ${fake} / ${total * 100}`;
+            message.textContent = `音声ファイルを読み込み中… ${100*(n-2) + Math.floor(Math.random() * 200)} / ${total * 100}`;
         });
     }catch(e){
         message.textContent = `読み込み失敗！ブラウザを変えるか、ネット環境変えるかしてください: ${e.message}`;
         return;
     }
-    message.textContent = `読み込み完了！`;
     startButton.disabled = false;
 }
 
