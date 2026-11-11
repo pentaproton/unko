@@ -1,11 +1,12 @@
 let currentQuestion = 0;
-let hash = 0;
+let hash = 0n;
+let currentPassword = 1145141919n;
 let currentAudio = null;
-const GREAT_HASH = "4b54fbaf7c941c131509f825f2d4ca1ad4e3f7786a385660f0a051ca419925ab";
+const GREAT_HASH = "ba34071baba8a08a37c94ec47bfc441e24d8c3bf71d92ec7f41392ece9255710";
 const GREAT_PASSWORD = "39394545191981045";
-const XOR_OFFSET = 1274044564029n;
+const XOR_OFFSET = 1187112476558403181138181n;
 
-const questions = [0,1,2,3,4];
+const questions = [0,1,2,3,4,5];
 
 function startQuiz(){
     document.getElementById("start-screen").style.display = "none";
@@ -38,7 +39,7 @@ function dummyPasswordFunc(){
 }
 
 function checkHash(hash){
-    hash = Number(BigInt(hash) ^ XOR_OFFSET);
+    hash = hash ^ XOR_OFFSET;
     document.getElementById("quiz").style.display = "none";
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
@@ -51,9 +52,9 @@ function checkHash(hash){
 }
 
 function onPlayerChoose(chosenID){
-    hash = hash * 1007 + chosenID * 13;
+    hash = (hash * 1007n) ^ (BigInt(chosenID) * 13125n) ^ currentPassword;
     currentQuestion++;
-    if(currentQuestion==5){
+    if(currentQuestion==questions.length){
         checkHash(hash);
     }else{
         updateQuestionDisplay();
