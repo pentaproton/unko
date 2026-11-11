@@ -8,7 +8,18 @@ const XOR_OFFSET = 1187112476558403181138181n;
 
 const questions = [0,1,2,3,4,5];
 
+const audios = [];
+function preloadAudio(){
+    for(let i = 0; i < questions.length; i++){
+        let a = new Audio(`../resource/kamigaki/${questions[i]}.mp3`);
+        a.preload = "auto";
+        a.load();
+        audios.push(a);
+    }
+}
+
 function startQuiz(){
+    preloadAudio();
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz").style.display = "flex";
     updateQuestionDisplay();
@@ -24,8 +35,8 @@ function playSound(){
         currentAudio.pause();
         currentAudio.currentTime = 0;
     }
-    let trackID = questions[currentQuestion];
-    currentAudio = new Audio(`../resource/kamigaki/${trackID}.mp3`);
+    currentAudio = audios[currentQuestion];
+    currentAudio.currentTime = 0;
     currentAudio.play();
 }
 
