@@ -9,17 +9,39 @@ const XOR_OFFSET = 1187112476558403181138181n;
 const questions = [0,1,2,3,4,5];
 
 const audios = [];
-function preloadAudio(){
-    for(let i = 0; i < questions.length; i++){
-        let a = new Audio(`../resource/kamigaki/${questions[i]}.mp3`);
+function preloadAudio(onProgress){
+    let loaded = 0;
+    const promises = questions.map((q, i) => new Promise((resolve, reject) => {
+        let a = new Audio();
         a.preload = "auto";
+        a.addEventListener("canplaythrough", () => {
+            loaded++;
+            onProgress(loaded, questions.length);
+            resolve();
+        }, {once: true});
+        a.addEventListener("error", () => reject(new Error(`${q}.mp3`)), {once: true});
+        a.src = `../resource/kamigaki/${q}.mp3`;
         a.load();
-        audios.push(a);
-    }
+        audios[i] = a;
+    }));
+    return Promise.all(promises);
 }
 
-function startQuiz(){
-    preloadAudio();
+async function startQuiz(){
+    const startButton = document.getElementById("start-button");
+    const message = document.getElementById("loading-message");
+    startButton.disabled = true;
+    message.style.display = "block";
+    message.textContent = `音声を読み込み中… 0 / ${questions.length}`;
+    try{
+        await preloadAudio((n, total) => {
+            message.textContent = `音声ファイルを読み込み中… ${n * Math.floor(Math.random() * Math.random() * 100)} / ${total * 100}`;
+        });
+    }catch(e){
+        message.textContent = `読み込みに失敗しました: ${e.message}`;
+        startButton.disabled = false;
+        return;
+    }
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz").style.display = "flex";
     updateQuestionDisplay();
