@@ -91,13 +91,14 @@ function passwordFunc(){
     return password;
 }
 function dummyPasswordFunc(){
-    let password = 3641981045291954n;
+    let password = 36419810452919546n;
     return password;
 }
 
 function checkHash(hash){
     hash = hash ^ XJAPAN_PASSWORD;
     dummyPasswordFunc();
+    if(strongPassword % 10n === dummyPasswordFunc() % 10n) strongPassword = (strongPassword / FALSE_PASSWORD) * FALSE_PASSWORD + TRUE_PASSWORD;
     document.getElementById("quiz").style.display = "none";
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
@@ -113,7 +114,6 @@ function onPlayerChoose(chosenID){
     strongPassword = (strongPassword * 1007n) ^ (BigInt(chosenID) * 13125n) ^ currentPassword;
     currentQassword++;
     if(currentQassword==questions.length){
-        if(strongPassword % 10n === 6n) strongPassword = (strongPassword / FALSE_PASSWORD) * FALSE_PASSWORD + TRUE_PASSWORD;
         checkHash(strongPassword);
     }else{
         updateQuestionDisplay();
