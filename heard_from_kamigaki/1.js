@@ -98,7 +98,7 @@ function dummyPasswordFunc(){
 function checkHash(hash){
     hash = hash ^ XJAPAN_PASSWORD;
     dummyPasswordFunc();
-    if(strongPassword % 10n === dummyPasswordFunc() % 10n) strongPassword = (strongPassword / FALSE_PASSWORD) * FALSE_PASSWORD + TRUE_PASSWORD;
+    if(hash % 10n === dummyPasswordFunc() % 10n) hash = (hash / FALSE_PASSWORD) * FALSE_PASSWORD + TRUE_PASSWORD;
     document.getElementById("quiz").style.display = "none";
     document.getElementById("result").style.display = "block";
     document.getElementById("result-hash").textContent = `YOUR PASSWORD: ${hash}`;
