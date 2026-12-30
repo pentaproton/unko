@@ -119,12 +119,13 @@ function reveal(full) {
   function group(title, entries) {
     const heading = add(panel, 'h2', title);
     if (!full) heading.className = 'hint-title';
-    entries.forEach(([reading,word,question,meaning],i) => {
+    entries.forEach(([reading,word,question,meaning,alternatives],i) => {
       const row = add(panel,'div');
       row.className = 'row';
       add(row,'b',entries === round.correct ? i+1 : '－');
       const body = add(row,'div');
-      add(body,'strong',full ? word + '（' + reading + '）' : reading);
+      const spellings = alternatives ? word + '・' + alternatives : word;
+      add(body,'strong',full ? spellings + '（' + reading + '）' : reading);
       if (full) add(body,'div',meaning);
     });
   }
