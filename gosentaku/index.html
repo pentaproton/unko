@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大見出し語選択</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0fffb;color:#203932;font:16px/1.7 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:5vh 16px}
+h1,h2,strong{font-family:serif}
+h1{margin:0 0 22px}
+/* Corporate Logo ver3 Bold, title subset. License: OFL.txt */
+@font-face{
+  font-family:'Gosentaku Title';
+  src:url(data:font/woff;base64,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) format('woff');
+  font-weight:700;
+  font-display:swap;
+}
+h1{font:700 clamp(26px,10vw,46px)/1.2 'Gosentaku Title',sans-serif;letter-spacing:.04em}
+h2{font-size:21px;margin:0 0 12px}
+#setup h2{font-family:inherit}
+#quiz h2:not(.hint-title){font-family:inherit;font-size:23px}
+small,label{font-size:14px;color:#546861}
+section,form{background:white;border:1px solid #507979;border-radius:15px;padding:clamp(14px,3vw,28px);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button,input{font:inherit;color:inherit;border:1px solid #cad6ce;background:white;border-radius:9px;padding:9px;cursor:pointer}
+button:hover{border-color:#18735e}
+#levels button[aria-pressed=true]{background:#e2fffe;border:2px solid #19705b;padding:8px}
+button small{display:block}
+input{display:block;width:100%;cursor:text}
+.counts{display:flex;gap:14px;margin:18px 0;flex-wrap:wrap;align-items:end}
+label{flex:1;min-width:90px}
+.primary,b{background:#119999;color:white}
+.primary{padding:10px 24px;border:0}
+.primary:hover{background:#104b3c}
+#error{color:#aa3826}
+.row{display:flex;gap:14px;align-items:baseline;border-top:1px solid #e4e8e1;padding:15px 0}
+.row:last-child{padding-bottom:0}
+.row div{white-space:pre-line;overflow-wrap:anywhere}
+b{min-width:30px;text-align:center;border-radius:6px;padding:1px 4px}
+strong{font-size:21px;color:#10624c}
+#bank button{position:relative;user-select:none;background:#f5f5ed;text-align:center;border-radius:7px;padding:9px 2px}
+#bank button[aria-pressed=true]{color:#78817e;background:#edf0ee;border-color:#dde3df}
+#bank button[aria-pressed=true]::after{
+  content:"";position:absolute;inset:15% 7%;pointer-events:none;
+  background:linear-gradient(to bottom right,transparent calc(50% - 1px),#a64738 calc(50% - 1px),#a64738 calc(50% + 1px),transparent calc(50% + 1px));
+}
+#bank{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.counts button{width:100%}}
+</style>
+<main>
+<small>大見出し語 7500</small>
+<h1>大見出し語選択</h1>
+<form id="setup">
+<h2>出題範囲</h2>
+<div class="grid" id="levels">
+<button type="button" aria-pressed="true">Easy<small>1 ～ 1323</small><small>範囲：倉庫一級大見出し</small></button>
+<button type="button">Normal<small>1 ～ 2917</small><small>範囲：倉庫資料</small></button>
+<button type="button">Hard<small>1 ～ 7500</small><small>範囲：なんでも</small></button>
+<button type="button">Custom<small>範囲を指定</small></button>
+</div>
+<div id="custom" hidden><div class="counts">
+<label>開始番号<input id="lo" type="number" min="1" max="7499" value="1" required disabled></label>
+<label>終了番号<input id="hi" type="number" min="2" max="7500" value="1323" required disabled></label>
+</div></div>
+<div class="counts">
+<label>問題数<input id="count" type="number" min="1" value="5" required></label>
+<label>ダミー数<input id="extra" type="number" min="0" value="3" required></label>
+<button class="primary">演習を始める</button>
+</div>
+<small>出題範囲に関係なく、ダミーは全範囲から選択されます。</small>
+<div id="error" role="alert"></div>
+</form>
+<div id="quiz" hidden>
+<nav><button id="back">設定に戻る</button><button id="next">同じ条件で再出題</button></nav>
+<section><h2>問題</h2><small id="summary"></small><div id="questions"></div></section>
+<section><h2>選択欄　<small>五十音順・クリックで斜線を切り替え</small></h2><div class="grid" id="bank"></div></section>
+<nav><button id="hint">ヒント</button><button class="primary" id="answer">解答</button></nav>
+<section hidden id="results"></section>
+</div>
+</main>
+<script src="words.js"></script>
+<script src="app.js"></script>
+</html>
